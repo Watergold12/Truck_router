@@ -7,7 +7,7 @@ from django.core.cache import cache
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 REQUEST_TIMEOUT = 30
 FORECAST_HOURS = 48
-CACHE_TTL = 1800  # 30 minutes
+CACHE_TTL = 1800
 
 HOURLY_VARIABLES = [
     "wind_speed_10m",
@@ -174,8 +174,6 @@ def fetch_weather_forecasts(
                 "Open-Meteo returned invalid JSON."
             ) from exc
 
-        # Multiple coordinates return a list of responses.
-        # A single coordinate returns one response object.
         if isinstance(data, dict):
             weather_data = [data]
         elif isinstance(data, list):

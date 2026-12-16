@@ -1,16 +1,42 @@
-# React + Vite
+# Spotter — Weather-aware truck routing
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Spotter compares truck-compatible routes using ETA-aligned hourly weather forecasts. It visualizes checkpoint weather conditions, highlights route risk, and surfaces a recommendation when a route has complete forecast coverage and no no-travel intervals.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + Vite
+- React Leaflet + OpenStreetMap
+- Leaflet.heat for checkpoint weather-risk visualization
+- Django REST API (`/api/analyze/`)
+- OpenRouteService truck routing
+- Open-Meteo hourly forecasts
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Start the Django backend first:
 
-## Expanding the ESLint configuration
+```bash
+cd backend
+source venv/bin/activate
+python manage.py runserver
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+In another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite proxies `/api/*` to `http://127.0.0.1:8000`. To use another API host, set `VITE_API_BASE_URL` in a frontend `.env` file (for example, `VITE_API_BASE_URL=https://your-api.example.com/api`). Do not put provider API keys in frontend environment variables.
+
+## Analysis inputs
+
+The app submits origin, destination, timezone-aware departure timestamp, cargo weight in pounds, and checkpoint spacing (10, 25, or 50 miles) to `POST /api/analyze/`.
+
+## Notes
+
+- The forecast slider reads the 48-hour hourly arrays returned with each checkpoint; moving it does not issue additional weather API requests.
+- OpenStreetMap tiles are provided by the public OSM tile service and should be used in accordance with its usage policy.
+- The map heat layer is a visual aid; individual checkpoint risk badges and route summaries are the primary risk information.
