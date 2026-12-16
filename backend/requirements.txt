@@ -16,3 +16,4 @@ requests=2.34.2
 sqlparse=0.6.1 
 urllib3=2.8.0
 dotenv=0.9.9
+gunicorn=27.0.1
